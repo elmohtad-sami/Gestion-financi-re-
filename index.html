@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BillPro Ultimate | Management & WhatsApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .nav-active { background: #4f46e5 !important; color: white !important; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3); }
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="auth-screen" class="fixed inset-0 bg-[#0f172a] z-[100] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[3rem] p-10 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-2xl mb-4 text-white text-3xl font-black italic">B</div>
+                <h2 class="text-3xl font-extrabold italic text-slate-900">BillPro.</h2>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="userBusinessName" placeholder="Nom de l'entreprise" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:border-indigo-500 font-bold">
+                <input type="password" id="userSecretCode" placeholder="Code Secret" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:border-indigo-500 font-bold">
+                <input type="text" id="userICE" placeholder="ICE (Identifiant Entreprise)" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-bold">
+                <div class="p-2 border border-dashed border-slate-200 rounded-xl">
+                    <label class="text-[9px] font-black text-slate-400 block mb-1 uppercase text-center">Logo Entreprise (Image)</label>
+                    <input type="file" id="userLogo" accept="image/*" class="w-full text-[10px] text-slate-500">
+                </div>
+                <div id="auth-error" class="hidden text-red-500 text-xs font-bold text-center bg-red-50 p-3 rounded-xl">❌ Code incorrect !</div>
+                <button onclick="handleAuth()" class="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black shadow-xl hover:bg-indigo-700 transition-all">Démarrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex min-h-screen">
+        <aside class="w-72 bg-white p-6 hidden lg:flex flex-col border-r border-slate-200 sticky top-0 h-screen">
+            <div class="flex items-center gap-3 mb-12 px-2">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-black italic">B</div>
+                <h1 class="text-2xl font-extrabold italic text-indigo-600 tracking-tighter">BillPro.</h1>
+            </div>
+            <nav class="flex-1 space-y-3">
+                <button onclick="showPage('dashboard', this)" class="nav-btn nav-active w-full flex items-center gap-3 p-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">📊 Dashboard</button>
+                <button onclick="showPage('factures', this)" class="nav-btn w-full flex items-center gap-3 p-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">📑 Factures</button>
+                <button onclick="showPage('clients', this)" class="nav-btn w-full flex items-center gap-3 p-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition-all text-left">👥 Clients</button>
+            </nav>
+            <div class="mt-auto p-4 bg-slate-900 rounded-[2rem] text-white">
+                <div id="sidebar-company-name" class="text-[10px] font-black text-indigo-400 uppercase truncate mb-1">...</div>
+                <button onclick="logout()" class="text-[9px] font-bold text-red-400 uppercase">Déconnexion</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-8 lg:p-12">
+            <section id="page-dashboard" class="page-section active">
+                <h2 class="text-3xl font-black italic mb-8">Tableau de Bord</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                        <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">Total CA</span>
+                        <h3 id="totalCA" class="text-2xl font-black italic">0.00 MAD</h3>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border-l-8 border-l-red-500">
+                        <span class="text-[10px] font-black text-red-500 uppercase block mb-1 tracking-widest">En Retard</span>
+                        <h3 id="totalPending" class="text-2xl font-black italic text-red-600">0.00 MAD</h3>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border-l-8 border-l-emerald-500">
+                        <span class="text-[10px] font-black text-emerald-500 uppercase block mb-1 tracking-widest">Encaissé</span>
+                        <h3 id="totalPaid" class="text-2xl font-black italic text-emerald-600">0.00 MAD</h3>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-factures" class="page-section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-black italic">Gestion Factures</h2>
+                    <button onclick="toggleModal()" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black shadow-lg shadow-indigo-100 hover:scale-105 transition-all">+ Nouvelle Facture</button>
+                </div>
+                <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-400 italic">
+                            <tr><th class="p-6">Réf</th><th class="p-6">Client & Télé</th><th class="p-6">Montant TTC</th><th class="p-6">Statut</th><th class="p-6 text-right">Actions</th></tr>
+                        </thead>
+                        <tbody id="invoiceList" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="page-clients" class="page-section">
+                <h2 class="text-3xl font-black mb-8 italic text-slate-900">Vos Clients</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="clientGrid"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md hidden flex items-center justify-center p-4 z-[110]">
+        <div class="bg-white w-full max-w-lg rounded-[3rem] p-10 shadow-2xl">
+            <h3 class="text-2xl font-black mb-8 italic text-center text-indigo-600">Détails Facturation</h3>
+            <div class="space-y-4">
+                <input type="text" id="clientName" placeholder="Nom du Client" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-indigo-500">
+                <input type="text" id="clientPhone" placeholder="Téléphone (06...)" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-indigo-500">
+                <input type="number" id="amountHT" placeholder="Montant HT" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-indigo-500">
+                <input type="date" id="dueDate" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold outline-none focus:border-indigo-500">
+                <select id="status" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-black italic outline-none">
+                    <option value="En attente">🔴 En attente de paiement</option>
+                    <option value="Payé">✅ Facture réglée</option>
+                </select>
+                <div class="flex gap-4 pt-6">
+                    <button onclick="toggleModal()" class="flex-1 py-4 text-slate-400 font-bold">Annuler</button>
+                    <button onclick="saveInvoice()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-black shadow-lg">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-edit-client" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md hidden flex items-center justify-center p-4 z-[120]">
+        <div class="bg-white w-full max-w-md rounded-[3rem] p-10 shadow-2xl">
+            <h3 class="text-2xl font-black mb-8 italic text-center text-indigo-600">Modifier Client</h3>
+            <input type="hidden" id="oldClientName">
+            <div class="space-y-4">
+                <input type="text" id="editClientName" placeholder="Nouveau Nom" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold outline-none focus:border-indigo-500">
+                <input type="text" id="editClientPhone" placeholder="Nouveau Téléphone" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl font-bold outline-none focus:border-indigo-500">
+                <div class="flex gap-4 pt-6">
+                    <button onclick="toggleEditClientModal()" class="flex-1 py-4 text-slate-400 font-bold">Annuler</button>
+                    <button onclick="updateClientData()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-black">Appliquer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
